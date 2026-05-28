@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
@@ -8,17 +8,21 @@
     content="width=device-width, initial-scale=1.0, viewport-fit=cover"
   />
 
-  <title>Universal AI Chat</title>
+  <title>Universal AI</title>
 
   <!-- Tailwind -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Marked.js -->
+  <!-- Marked -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
   <style>
     :root {
       --vh: 1vh;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     html,
@@ -34,6 +38,13 @@
 
     body {
       font-family: Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top, #ffffff, #f5f5f5);
+    }
+
+    .dark body {
+      background:
+        radial-gradient(circle at top, #0f172a, #020617);
     }
 
     #app {
@@ -58,12 +69,14 @@
     }
 
     .sidebar-scroll::-webkit-scrollbar,
-    .messages-scroll::-webkit-scrollbar {
-      width: 6px;
+    .messages-scroll::-webkit-scrollbar,
+    textarea::-webkit-scrollbar {
+      width: 5px;
     }
 
     .sidebar-scroll::-webkit-scrollbar-thumb,
-    .messages-scroll::-webkit-scrollbar-thumb {
+    .messages-scroll::-webkit-scrollbar-thumb,
+    textarea::-webkit-scrollbar-thumb {
       background: rgba(120,120,120,.3);
       border-radius: 999px;
     }
@@ -107,13 +120,6 @@
       list-style: decimal;
     }
 
-    .markdown blockquote {
-      border-left: 4px solid #94a3b8;
-      padding-left: 1rem;
-      color: #64748b;
-      margin: 1rem 0;
-    }
-
     .typing-cursor::after {
       content: "▋";
       animation: blink .8s infinite;
@@ -147,12 +153,12 @@
 
 <body class="bg-gray-100 dark:bg-slate-950 text-gray-900 dark:text-white transition-colors duration-300">
 
-  <!-- LOADER -->
+  <!-- Loading -->
   <div id="loading">
     Loading App...
   </div>
 
-  <!-- AUTH SCREEN -->
+  <!-- Login -->
   <div
     id="authScreen"
     class="fixed inset-0 z-[9998] bg-gray-100 dark:bg-slate-950 flex items-center justify-center p-4 hidden"
@@ -164,11 +170,20 @@
 
         <div class="text-center mb-8">
 
-          <div class="text-6xl mb-4">
-            🤖
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-2xl mb-5">
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-10 h-10 text-white"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+            </svg>
+
           </div>
 
-          <h1 class="text-3xl font-bold mb-2">
+          <h1 class="text-4xl font-bold mb-2">
             Universal AI
           </h1>
 
@@ -189,7 +204,7 @@
               id="loginName"
               type="text"
               placeholder="Enter your name"
-              class="w-full px-4 py-4 rounded-2xl border border-gray-300 dark:border-slate-700 bg-transparent outline-none"
+              class="w-full px-5 py-4 rounded-2xl border border-gray-300 dark:border-slate-700 bg-transparent outline-none"
             />
           </div>
 
@@ -204,13 +219,13 @@
               inputmode="numeric"
               maxlength="6"
               placeholder="Enter PIN"
-              class="w-full px-4 py-4 rounded-2xl border border-gray-300 dark:border-slate-700 bg-transparent outline-none"
+              class="w-full px-5 py-4 rounded-2xl border border-gray-300 dark:border-slate-700 bg-transparent outline-none"
             />
           </div>
 
           <button
             id="biometricLoginBtn"
-            class="w-full bg-black text-white dark:bg-white dark:text-black rounded-2xl py-4 text-lg font-semibold hover:opacity-90 transition"
+            class="w-full bg-gradient-to-r from-blue-600 to-purple-500 text-white rounded-2xl py-4 text-lg font-semibold shadow-xl hover:scale-[1.02] transition"
           >
             🔐 Login with Biometrics
           </button>
@@ -227,10 +242,13 @@
 
   </div>
 
-  <!-- APP -->
-  <div id="app" class="hidden flex w-full bg-gray-100 dark:bg-slate-950">
+  <!-- App -->
+  <div
+    id="app"
+    class="hidden flex w-full bg-gray-100 dark:bg-slate-950"
+  >
 
-    <!-- Overlay -->
+    <!-- Mobile Overlay -->
     <div
       id="overlay"
       class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden"
@@ -239,15 +257,32 @@
     <!-- Sidebar -->
     <aside
       id="sidebar"
-      class="sidebar-mobile lg:translate-x-0 fixed lg:relative z-40 w-72 h-full bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col"
+      class="sidebar-mobile lg:translate-x-0 fixed lg:relative z-40 w-72 lg:w-80 h-full bg-white/80 dark:bg-slate-900/80 border-r border-gray-200 dark:border-slate-800 flex flex-col backdrop-blur-xl"
     >
 
       <!-- Header -->
-      <div class="p-4 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="p-5 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between">
 
-        <h1 class="font-bold text-lg">
-          Universal AI
-        </h1>
+        <div class="flex items-center gap-3">
+
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-5 h-5 text-white"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+            </svg>
+
+          </div>
+
+          <h1 class="font-bold text-2xl">
+            Universal AI
+          </h1>
+
+        </div>
 
         <button
           id="closeSidebarBtn"
@@ -259,50 +294,53 @@
       </div>
 
       <!-- New Chat -->
-      <div class="p-3">
+      <div class="p-4">
+
         <button
           id="newChatBtn"
-          class="w-full bg-black text-white dark:bg-white dark:text-black rounded-xl px-4 py-3 font-medium hover:opacity-90 transition"
+          class="w-full bg-gray-100 dark:bg-slate-800 text-black dark:text-white rounded-2xl px-5 py-4 font-semibold hover:bg-gray-200 dark:hover:bg-slate-700 transition flex items-center gap-3"
         >
-          + New Chat
+          <span class="text-2xl">+</span>
+          <span>New Chat</span>
         </button>
+
       </div>
 
-      <!-- Chats -->
+      <!-- Chat List -->
       <div
         id="chatList"
-        class="sidebar-scroll flex-1 overflow-y-auto px-2 pb-6"
+        class="sidebar-scroll flex-1 overflow-y-auto px-3 pb-6"
       ></div>
 
-      <!-- Sidebar Actions -->
-      <div class="border-t border-gray-200 dark:border-slate-800 p-3 space-y-2">
+      <!-- Bottom -->
+      <div class="border-t border-gray-200 dark:border-slate-800 p-4 space-y-2">
 
         <button
           id="settingsBtn"
-          class="w-full text-left px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800"
+          class="w-full text-left px-4 py-4 rounded-2xl hover:bg-gray-100 dark:hover:bg-slate-800 transition"
         >
           ⚙ Settings
         </button>
 
         <button
           id="systemPromptBtn"
-          class="w-full text-left px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800"
+          class="w-full text-left px-4 py-4 rounded-2xl hover:bg-gray-100 dark:hover:bg-slate-800 transition"
         >
           🧠 System Prompt
         </button>
 
         <button
           id="logoutBtn"
-          class="w-full text-left px-4 py-3 rounded-xl hover:bg-red-100 dark:hover:bg-red-900"
+          class="w-full text-left px-4 py-4 rounded-2xl hover:bg-red-100 dark:hover:bg-red-900 transition text-red-500"
         >
           🚪 Logout
         </button>
 
         <button
           id="themeBtn"
-          class="w-full text-left px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800"
+          class="w-full text-left px-4 py-4 rounded-2xl hover:bg-gray-100 dark:hover:bg-slate-800 transition"
         >
-          🌙 Toggle Theme
+          🌙 Dark Mode
         </button>
 
       </div>
@@ -312,10 +350,10 @@
     <!-- Main -->
     <main class="flex-1 flex flex-col min-w-0">
 
-      <!-- Top Bar -->
-      <header class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-slate-800 bg-white/70 dark:bg-slate-950/70 glass">
+      <!-- Header -->
+      <header class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl">
 
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-4">
 
           <button
             id="menuBtn"
@@ -326,23 +364,23 @@
 
           <h2
             id="chatTitle"
-            class="font-semibold truncate"
+            class="font-bold text-xl"
           >
             New Chat
           </h2>
 
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-4">
 
           <div
             id="welcomeUser"
-            class="hidden text-sm font-medium text-gray-600 dark:text-gray-300"
+            class="hidden text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-500 bg-clip-text text-transparent"
           >
             Hello, User
           </div>
 
-          <div class="text-sm text-gray-500">
+          <div class="text-gray-500">
             OpenRouter
           </div>
 
@@ -353,56 +391,49 @@
       <!-- Messages -->
       <section
         id="messages"
-        class="messages-scroll flex-1 overflow-y-auto px-3 sm:px-6 py-6 space-y-6"
-      >
-
-        <div class="max-w-3xl mx-auto text-center mt-20">
-
-          <h1 class="text-4xl font-bold mb-4">
-            Universal AI Chat
-          </h1>
-
-          <p class="text-gray-500 dark:text-gray-400">
-            Gemini-style AI interface powered by OpenRouter.
-          </p>
-
-        </div>
-
-      </section>
+        class="messages-scroll flex-1 overflow-y-auto px-6 py-6"
+      ></section>
 
       <!-- Input -->
-      <div class="sticky bottom-0 z-20 px-3 sm:px-6 pb-3 pt-2 safe-bottom bg-gradient-to-t from-gray-100 dark:from-slate-950 to-transparent">
+      <div class="sticky bottom-0 z-20 px-4 pb-6 pt-2 safe-bottom">
 
-        <div class="max-w-4xl mx-auto">
+        <div class="max-w-5xl mx-auto">
 
-          <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-3xl shadow-lg">
+          <div class="relative bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-full shadow-2xl">
 
-            <div class="p-3">
+            <textarea
+              id="messageInput"
+              rows="1"
+              placeholder="Ask anything..."
+              class="w-full resize-none bg-transparent outline-none text-lg py-6 pl-8 pr-24 max-h-40 overflow-y-auto rounded-full"
+            ></textarea>
 
-              <textarea
-                id="messageInput"
-                rows="1"
-                placeholder="Ask anything..."
-                class="w-full resize-none bg-transparent outline-none text-base max-h-40 overflow-y-auto"
-              ></textarea>
+            <button
+              id="sendBtn"
+              class="absolute right-3 bottom-3 w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-white flex items-center justify-center shadow-lg hover:scale-105 transition disabled:opacity-50"
+            >
 
-              <div class="flex items-center justify-between pt-3">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="w-6 h-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M5 12h14M12 5l7 7-7 7"
+                />
+              </svg>
 
-                <div class="text-xs text-gray-400">
-                  Shift + Enter = newline
-                </div>
+            </button>
 
-                <button
-                  id="sendBtn"
-                  class="bg-black text-white dark:bg-white dark:text-black rounded-2xl px-5 py-2 font-medium hover:opacity-90 transition disabled:opacity-50"
-                >
-                  Send
-                </button>
+          </div>
 
-              </div>
-
-            </div>
-
+          <div class="text-center text-sm text-gray-400 mt-4">
+            AI can make mistakes. Check important info.
           </div>
 
         </div>
@@ -413,17 +444,17 @@
 
   </div>
 
-  <!-- SETTINGS MODAL -->
+  <!-- Settings Modal -->
   <div
     id="settingsModal"
     class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
   >
 
-    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-6">
 
       <div class="flex items-center justify-between mb-6">
 
-        <h3 class="text-xl font-bold">
+        <h3 class="text-2xl font-bold">
           Settings
         </h3>
 
@@ -445,7 +476,7 @@
             id="apiKeyInput"
             type="password"
             placeholder="sk-or-..."
-            class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-slate-700 bg-transparent outline-none"
+            class="w-full px-5 py-4 rounded-2xl border border-gray-300 dark:border-slate-700 bg-transparent outline-none"
           />
 
         </div>
@@ -460,14 +491,14 @@
             id="modelInput"
             type="text"
             value="deepseek/deepseek-r1:free"
-            class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-slate-700 bg-transparent outline-none"
+            class="w-full px-5 py-4 rounded-2xl border border-gray-300 dark:border-slate-700 bg-transparent outline-none"
           />
 
         </div>
 
         <button
           id="saveSettingsBtn"
-          class="w-full bg-black text-white dark:bg-white dark:text-black rounded-xl py-3 font-semibold"
+          class="w-full bg-gradient-to-r from-blue-600 to-purple-500 text-white rounded-2xl py-4 font-semibold"
         >
           Save Settings
         </button>
@@ -478,17 +509,17 @@
 
   </div>
 
-  <!-- SYSTEM PROMPT MODAL -->
+  <!-- System Prompt -->
   <div
     id="systemPromptModal"
     class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
   >
 
-    <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6">
+    <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-6">
 
       <div class="flex items-center justify-between mb-6">
 
-        <h3 class="text-xl font-bold">
+        <h3 class="text-2xl font-bold">
           System Prompt
         </h3>
 
@@ -502,12 +533,12 @@
         id="systemPromptInput"
         rows="10"
         placeholder="You are a helpful AI assistant..."
-        class="w-full rounded-2xl border border-gray-300 dark:border-slate-700 bg-transparent p-4 outline-none resize-none"
+        class="w-full rounded-2xl border border-gray-300 dark:border-slate-700 bg-transparent p-5 outline-none resize-none"
       ></textarea>
 
       <button
         id="saveSystemPromptBtn"
-        class="mt-5 w-full bg-black text-white dark:bg-white dark:text-black rounded-xl py-3 font-semibold"
+        class="mt-5 w-full bg-gradient-to-r from-blue-600 to-purple-500 text-white rounded-2xl py-4 font-semibold"
       >
         Save Prompt
       </button>
@@ -516,14 +547,11 @@
 
   </div>
 
-  <!-- SCRIPT AT VERY END -->
+  <!-- SCRIPT -->
   <script>
     (() => {
       "use strict";
 
-      // =========================
-      // Viewport Fix
-      // =========================
       function setVH() {
         const vh = window.innerHeight * 0.01;
         document.documentElement.style.setProperty("--vh", `${vh}px`);
@@ -533,248 +561,62 @@
 
       window.addEventListener("resize", setVH);
 
-      // =========================
-      // State
-      // =========================
       let chats = [];
       let currentChatId = null;
-      let isStreaming = false;
       let currentUser = null;
+      let isStreaming = false;
 
-      // =========================
-      // Elements
-      // =========================
       const loading = document.getElementById("loading");
       const app = document.getElementById("app");
 
       const messagesEl = document.getElementById("messages");
       const inputEl = document.getElementById("messageInput");
       const sendBtn = document.getElementById("sendBtn");
-      const chatListEl = document.getElementById("chatList");
-      const chatTitleEl = document.getElementById("chatTitle");
 
       const sidebar = document.getElementById("sidebar");
       const overlay = document.getElementById("overlay");
 
-      const authScreen =
-        document.getElementById("authScreen");
+      const chatListEl = document.getElementById("chatList");
+      const chatTitleEl = document.getElementById("chatTitle");
 
-      const biometricLoginBtn =
-        document.getElementById("biometricLoginBtn");
+      const authScreen = document.getElementById("authScreen");
+      const biometricLoginBtn = document.getElementById("biometricLoginBtn");
+      const loginNameInput = document.getElementById("loginName");
+      const loginPinInput = document.getElementById("loginPin");
+      const welcomeUser = document.getElementById("welcomeUser");
 
-      const loginNameInput =
-        document.getElementById("loginName");
-
-      const loginPinInput =
-        document.getElementById("loginPin");
-
-      const welcomeUser =
-        document.getElementById("welcomeUser");
-
-      // =========================
-      // Storage
-      // =========================
       function save(key, value) {
-        try {
-          localStorage.setItem(
-            key,
-            JSON.stringify(value)
-          );
-        } catch (err) {
-          console.error(err);
-        }
+        localStorage.setItem(
+          key,
+          JSON.stringify(value)
+        );
       }
 
       function load(key, fallback) {
         try {
-          const val = localStorage.getItem(key);
-          return val ? JSON.parse(val) : fallback;
+          const value =
+            localStorage.getItem(key);
+
+          return value
+            ? JSON.parse(value)
+            : fallback;
+
         } catch {
           return fallback;
         }
       }
 
-      // =========================
-      // Authentication
-      // =========================
-      function saveUserSession(user) {
-        save("universal_ai_user", user);
-      }
-
-      function loadUserSession() {
-        return load("universal_ai_user", null);
-      }
-
-      function updateWelcomeUser() {
-
-        if (!currentUser || !currentUser.name) {
-          welcomeUser.classList.add("hidden");
-          return;
-        }
-
-        welcomeUser.innerText =
-          `Hello, ${currentUser.name}`;
-
-        welcomeUser.classList.remove("hidden");
-      }
-
-      async function performBiometricAuth() {
-
-        try {
-
-          if (
-            !window.PublicKeyCredential ||
-            !navigator.credentials
-          ) {
-
-            alert(
-              "Biometric authentication is not supported on this browser/device."
-            );
-
-            return false;
-          }
-
-          const publicKey = {
-            challenge: new Uint8Array(32),
-            timeout: 60000,
-            userVerification: "preferred"
-          };
-
-          await navigator.credentials.get({
-            publicKey
-          });
-
-          return true;
-
-        } catch (err) {
-
-          console.warn(err);
-
-          const fallback = confirm(
-            "Biometric verification cancelled or unavailable.\n\nContinue with secure fallback login?"
-          );
-
-          return fallback;
-        }
-      }
-
-      async function handleLogin() {
-
-        const name =
-          loginNameInput.value.trim();
-
-        const pin =
-          loginPinInput.value.trim();
-
-        if (!name) {
-          alert("Please enter your name.");
-          return;
-        }
-
-        if (!pin || pin.length < 4) {
-          alert("PIN must contain at least 4 digits.");
-          return;
-        }
-
-        biometricLoginBtn.disabled = true;
-
-        biometricLoginBtn.innerText =
-          "Authenticating...";
-
-        try {
-
-          const biometricSuccess =
-            await performBiometricAuth();
-
-          if (!biometricSuccess) {
-
-            biometricLoginBtn.disabled = false;
-
-            biometricLoginBtn.innerText =
-              "🔐 Login with Biometrics";
-
-            return;
-          }
-
-          currentUser = {
-            name,
-            pin
-          };
-
-          saveUserSession(currentUser);
-
-          updateWelcomeUser();
-
-          authScreen.classList.add("hidden");
-
-          app.classList.remove("hidden");
-
-        } catch (err) {
-
-          console.error(err);
-
-          alert("Authentication failed.");
-
-        } finally {
-
-          biometricLoginBtn.disabled = false;
-
-          biometricLoginBtn.innerText =
-            "🔐 Login with Biometrics";
-        }
-      }
-
-      function initializeAuthentication() {
-
-        const existingUser =
-          loadUserSession();
-
-        if (existingUser) {
-
-          currentUser = existingUser;
-
-          updateWelcomeUser();
-
-          authScreen.classList.add("hidden");
-
-          app.classList.remove("hidden");
-
-        } else {
-
-          authScreen.classList.remove("hidden");
-
-          app.classList.add("hidden");
-        }
-      }
-
-      biometricLoginBtn.addEventListener(
-        "click",
-        handleLogin
-      );
-
-      // =========================
-      // Theme
-      // =========================
       function applyTheme() {
 
         const dark =
           load("darkMode", false);
 
         if (dark) {
-
-          document.documentElement
-            .classList.add("dark");
-
-          document.body
-            .classList.add("dark");
-
+          document.documentElement.classList.add("dark");
+          document.body.classList.add("dark");
         } else {
-
-          document.documentElement
-            .classList.remove("dark");
-
-          document.body
-            .classList.remove("dark");
+          document.documentElement.classList.remove("dark");
+          document.body.classList.remove("dark");
         }
       }
 
@@ -792,9 +634,6 @@
           applyTheme();
         });
 
-      // =========================
-      // Sidebar
-      // =========================
       function openSidebar() {
         sidebar.classList.add("open");
         overlay.classList.remove("hidden");
@@ -815,130 +654,138 @@
 
       overlay.addEventListener("click", closeSidebar);
 
-      // =========================
-      // Settings
-      // =========================
-      const settingsModal =
-        document.getElementById("settingsModal");
+      async function performBiometricAuth() {
 
-      function openSettings() {
+        try {
 
-        settingsModal.classList.remove("hidden");
+          if (
+            !window.PublicKeyCredential ||
+            !navigator.credentials
+          ) {
+            return confirm(
+              "Biometric authentication unavailable.\nContinue?"
+            );
+          }
 
-        document.getElementById(
-          "apiKeyInput"
-        ).value =
-          load("openrouter_api_key", "");
+          const publicKey = {
+            challenge: new Uint8Array(32),
+            timeout: 60000,
+            userVerification: "preferred"
+          };
 
-        document.getElementById(
-          "modelInput"
-        ).value =
-          load(
-            "openrouter_model",
-            "deepseek/deepseek-r1:free"
+          await navigator.credentials.get({
+            publicKey
+          });
+
+          return true;
+
+        } catch {
+          return confirm(
+            "Biometric verification failed.\nContinue?"
           );
+        }
       }
 
-      function closeSettings() {
-        settingsModal.classList.add("hidden");
-      }
+      async function handleLogin() {
 
-      document
-        .getElementById("settingsBtn")
-        .addEventListener("click", openSettings);
+        const name =
+          loginNameInput.value.trim();
 
-      document
-        .querySelectorAll(".closeModal")
-        .forEach(btn => {
-          btn.addEventListener("click", closeSettings);
-        });
+        const pin =
+          loginPinInput.value.trim();
 
-      document
-        .getElementById("saveSettingsBtn")
-        .addEventListener("click", () => {
+        if (!name) {
+          alert("Please enter your name.");
+          return;
+        }
 
-          save(
-            "openrouter_api_key",
-            document
-              .getElementById("apiKeyInput")
-              .value.trim()
-          );
+        if (pin.length < 4) {
+          alert("PIN must be minimum 4 digits.");
+          return;
+        }
 
-          save(
-            "openrouter_model",
-            document
-              .getElementById("modelInput")
-              .value.trim()
-          );
+        biometricLoginBtn.disabled = true;
 
-          closeSettings();
-        });
+        biometricLoginBtn.innerText =
+          "Authenticating...";
 
-      // =========================
-      // System Prompt
-      // =========================
-      const systemPromptModal =
-        document.getElementById("systemPromptModal");
+        const success =
+          await performBiometricAuth();
 
-      function openSystemPrompt() {
+        if (!success) {
+          biometricLoginBtn.disabled = false;
+          biometricLoginBtn.innerText =
+            "🔐 Login with Biometrics";
+          return;
+        }
 
-        systemPromptModal.classList.remove("hidden");
+        currentUser = {
+          name,
+          pin
+        };
 
-        const chat = getCurrentChat();
-
-        document.getElementById(
-          "systemPromptInput"
-        ).value =
-          chat?.systemPrompt || "";
-      }
-
-      function closeSystemPrompt() {
-        systemPromptModal.classList.add("hidden");
-      }
-
-      document
-        .getElementById("systemPromptBtn")
-        .addEventListener(
-          "click",
-          openSystemPrompt
+        save(
+          "universal_ai_user",
+          currentUser
         );
 
-      document
-        .querySelectorAll(".closeSystemModal")
-        .forEach(btn => {
-          btn.addEventListener(
-            "click",
-            closeSystemPrompt
-          );
-        });
+        updateWelcomeUser();
 
-      document
-        .getElementById("saveSystemPromptBtn")
-        .addEventListener("click", () => {
+        authScreen.classList.add("hidden");
 
-          const chat = getCurrentChat();
+        app.classList.remove("hidden");
 
-          if (!chat) return;
+        renderMessages();
 
-          chat.systemPrompt =
-            document
-              .getElementById("systemPromptInput")
-              .value;
+        biometricLoginBtn.disabled = false;
 
-          persistChats();
+        biometricLoginBtn.innerText =
+          "🔐 Login with Biometrics";
+      }
 
-          closeSystemPrompt();
-        });
+      function updateWelcomeUser() {
 
-      // =========================
-      // Chat Helpers
-      // =========================
+        if (!currentUser) return;
+
+        welcomeUser.innerText =
+          `Hello, ${currentUser.name}`;
+
+        welcomeUser.classList.remove("hidden");
+      }
+
+      biometricLoginBtn.addEventListener(
+        "click",
+        handleLogin
+      );
+
+      function initializeAuthentication() {
+
+        const user =
+          load("universal_ai_user", null);
+
+        if (user) {
+
+          currentUser = user;
+
+          updateWelcomeUser();
+
+          authScreen.classList.add("hidden");
+
+          app.classList.remove("hidden");
+
+        } else {
+
+          authScreen.classList.remove("hidden");
+
+          app.classList.add("hidden");
+        }
+      }
+
       function createChat(title = "New Chat") {
 
         return {
           id: crypto.randomUUID(),
           title,
-          createdAt: Date.now(),
           messages: [],
           systemPrompt: ""
         };
@@ -971,7 +818,7 @@
         } else {
 
           currentChatId =
-            chats[0]?.id || null;
+            chats[0]?.id;
         }
       }
 
@@ -982,38 +829,6 @@
         );
       }
 
-      function selectChat(id) {
-
-        currentChatId = id;
-
-        renderChats();
-
-        renderMessages();
-
-        if (window.innerWidth < 1024) {
-          closeSidebar();
-        }
-      }
-
-      function newChat() {
-
-        const chat =
-          createChat();
-
-        chats.unshift(chat);
-
-        currentChatId = chat.id;
-
-        persistChats();
-
-        renderChats();
-
-        renderMessages();
-      }
-
-      // =========================
-      // Render Chats
-      // =========================
       function renderChats() {
 
         chatListEl.innerHTML = "";
@@ -1024,122 +839,27 @@
             document.createElement("div");
 
           item.className =
-            "group mb-2 rounded-xl p-3 cursor-pointer transition flex items-center justify-between " +
+            "group mb-2 rounded-2xl p-4 cursor-pointer transition flex items-center justify-between " +
             (
               chat.id === currentChatId
                 ? "bg-gray-200 dark:bg-slate-800"
                 : "hover:bg-gray-100 dark:hover:bg-slate-800"
             );
 
-          const left =
-            document.createElement("div");
-
-          left.className =
-            "truncate flex-1";
-
-          left.innerHTML = `
-            <div class="truncate font-medium">
-              ${escapeHtml(chat.title)}
+          item.innerHTML = `
+            <div class="truncate font-semibold">
+              ${chat.title}
             </div>
           `;
 
-          left.addEventListener(
-            "click",
-            () => {
-              selectChat(chat.id);
-            }
-          );
+          item.addEventListener("click", () => {
 
-          const actions =
-            document.createElement("div");
+            currentChatId = chat.id;
 
-          actions.className =
-            "hidden group-hover:flex items-center gap-1 ml-2";
+            renderChats();
 
-          // Rename
-          const renameBtn =
-            document.createElement("button");
-
-          renameBtn.className =
-            "text-xs px-2 py-1 rounded hover:bg-gray-300 dark:hover:bg-slate-700";
-
-          renameBtn.textContent = "✏";
-
-          renameBtn.addEventListener(
-            "click",
-            e => {
-
-              e.stopPropagation();
-
-              const next = prompt(
-                "Rename chat",
-                chat.title
-              );
-
-              if (!next) return;
-
-              chat.title =
-                next.trim();
-
-              persistChats();
-
-              renderChats();
-
-              renderMessages();
-            }
-          );
-
-          // Delete
-          const deleteBtn =
-            document.createElement("button");
-
-          deleteBtn.className =
-            "text-xs px-2 py-1 rounded hover:bg-red-200 dark:hover:bg-red-900";
-
-          deleteBtn.textContent = "🗑";
-
-          deleteBtn.addEventListener(
-            "click",
-            e => {
-
-              e.stopPropagation();
-
-              const ok =
-                confirm(
-                  "Delete this chat?"
-                );
-
-              if (!ok) return;
-
-              chats =
-                chats.filter(
-                  c => c.id !== chat.id
-                );
-
-              if (!chats.length) {
-
-                const c =
-                  createChat();
-
-                chats.push(c);
-              }
-
-              currentChatId =
-                chats[0].id;
-
-              persistChats();
-
-              renderChats();
-
-              renderMessages();
-            }
-          );
-
-          actions.appendChild(renameBtn);
-          actions.appendChild(deleteBtn);
-
-          item.appendChild(left);
-          item.appendChild(actions);
+            renderMessages();
+          });
 
           chatListEl.appendChild(item);
         });
@@ -1147,21 +867,10 @@
         const current =
           getCurrentChat();
 
-        chatTitleEl.textContent =
+        chatTitleEl.innerText =
           current?.title || "New Chat";
       }
 
-      // =========================
-      // Markdown
-      // =========================
-      marked.setOptions({
-        breaks: true,
-        gfm: true
-      });
-
-      // =========================
-      // Escape HTML
-      // =========================
       function escapeHtml(str = "") {
 
         return str
@@ -1170,9 +879,11 @@
           .replace(/>/g, "&gt;");
       }
 
-      // =========================
-      // Render Messages
-      // =========================
+      marked.setOptions({
+        breaks: true,
+        gfm: true
+      });
+
       function renderMessages() {
 
         const chat =
@@ -1185,14 +896,27 @@
         if (!chat.messages.length) {
 
           messagesEl.innerHTML = `
-            <div class="max-w-3xl mx-auto text-center mt-20">
+            <div class="flex flex-col items-center justify-center min-h-[70vh] px-6">
 
-              <h1 class="text-4xl font-bold mb-4">
+              <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-2xl mb-8">
+
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-12 h-12 text-white"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                </svg>
+
+              </div>
+
+              <h1 class="text-6xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-500 bg-clip-text text-transparent text-center">
                 Hello, ${escapeHtml(currentUser?.name || "User")}
               </h1>
 
-              <p class="text-gray-500 dark:text-gray-400">
-                Start a conversation with AI.
+              <p class="text-gray-500 dark:text-gray-400 text-2xl text-center">
+                How can I help you today?
               </p>
 
             </div>
@@ -1211,9 +935,6 @@
         scrollToBottom();
       }
 
-      // =========================
-      // Append Message
-      // =========================
       function appendMessage(
         role,
         content,
@@ -1224,7 +945,7 @@
           document.createElement("div");
 
         wrap.className =
-          "max-w-4xl mx-auto flex " +
+          "max-w-5xl mx-auto flex mb-6 " +
           (
             role === "user"
               ? "justify-end"
@@ -1235,10 +956,10 @@
           document.createElement("div");
 
         bubble.className =
-          "rounded-3xl px-5 py-4 max-w-[90%] sm:max-w-[80%] break-words " +
+          "rounded-3xl px-6 py-5 max-w-[90%] sm:max-w-[80%] break-words shadow-lg " +
           (
             role === "user"
-              ? "bg-black text-white dark:bg-white dark:text-black"
+              ? "bg-gradient-to-r from-blue-600 to-purple-500 text-white"
               : "bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800"
           );
 
@@ -1268,9 +989,6 @@
         return bubble;
       }
 
-      // =========================
-      // Scroll
-      // =========================
       function scrollToBottom() {
 
         requestAnimationFrame(() => {
@@ -1279,9 +997,6 @@
         });
       }
 
-      // =========================
-      // Auto Resize
-      // =========================
       function autoResizeTextarea() {
 
         inputEl.style.height = "auto";
@@ -1298,9 +1013,6 @@
         autoResizeTextarea
       );
 
-      // =========================
-      // Send Message
-      // =========================
       async function sendMessage() {
 
         if (isStreaming) return;
@@ -1314,13 +1026,8 @@
           load("openrouter_api_key", "");
 
         if (!apiKey) {
-
           openSettings();
-
-          alert(
-            "Please add your OpenRouter API key."
-          );
-
+          alert("Please add API key.");
           return;
         }
 
@@ -1336,10 +1043,8 @@
         if (!chat) return;
 
         if (
-          chat.title === "New Chat" &&
-          content.length > 2
+          chat.title === "New Chat"
         ) {
-
           chat.title =
             content.slice(0, 30);
         }
@@ -1355,10 +1060,7 @@
 
         renderChats();
 
-        appendMessage(
-          "user",
-          content
-        );
+        renderMessages();
 
         inputEl.value = "";
 
@@ -1386,13 +1088,13 @@
 
         try {
 
-          const payloadMessages = [];
+          const payload = [];
 
           if (
             chat.systemPrompt?.trim()
           ) {
 
-            payloadMessages.push({
+            payload.push({
               role: "system",
               content:
                 chat.systemPrompt.trim()
@@ -1400,8 +1102,7 @@
           }
 
           chat.messages.forEach(m => {
-
-            payloadMessages.push({
+            payload.push({
               role: m.role,
               content: m.content
             });
@@ -1424,29 +1125,16 @@
                     location.origin,
 
                   "X-Title":
-                    "Universal AI Chat"
+                    "Universal AI"
                 },
 
                 body: JSON.stringify({
                   model,
-                  messages:
-                    payloadMessages,
+                  messages: payload,
                   stream: true
                 })
               }
             );
-
-          if (!response.ok) {
-            throw new Error(
-              `HTTP ${response.status}`
-            );
-          }
-
-          if (!response.body) {
-            throw new Error(
-              "No response stream"
-            );
-          }
 
           const reader =
             response.body.getReader();
@@ -1474,19 +1162,15 @@
 
             for (const line of lines) {
 
-              const trimmed =
-                line.trim();
-
               if (
-                !trimmed.startsWith(
-                  "data:"
-                )
+                !line.startsWith("data:")
               ) continue;
 
               const data =
-                trimmed
-                  .replace("data:", "")
-                  .trim();
+                line.replace(
+                  "data:",
+                  ""
+                ).trim();
 
               if (
                 data === "[DONE]"
@@ -1513,24 +1197,17 @@
                       ".markdown"
                     );
 
-                  if (markdownDiv) {
+                  markdownDiv.innerHTML =
+                    marked.parse(fullText);
 
-                    markdownDiv.innerHTML =
-                      marked.parse(
-                        fullText
-                      );
-
-                    markdownDiv.classList.add(
-                      "typing-cursor"
-                    );
-                  }
+                  markdownDiv.classList.add(
+                    "typing-cursor"
+                  );
 
                   scrollToBottom();
                 }
 
-              } catch (err) {
-                console.warn(err);
-              }
+              } catch {}
             }
           }
 
@@ -1539,38 +1216,16 @@
               ".markdown"
             );
 
-          if (markdownDiv) {
-
-            markdownDiv.classList.remove(
-              "typing-cursor"
-            );
-          }
+          markdownDiv.classList.remove(
+            "typing-cursor"
+          );
 
           persistChats();
 
-        } catch (err) {
-
-          console.error(err);
+        } catch {
 
           assistantMessage.content =
-            "❌ Error: Unable to fetch AI response.";
-
-          const markdownDiv =
-            assistantBubble.querySelector(
-              ".markdown"
-            );
-
-          if (markdownDiv) {
-
-            markdownDiv.innerHTML =
-              marked.parse(
-                assistantMessage.content
-              );
-
-            markdownDiv.classList.remove(
-              "typing-cursor"
-            );
-          }
+            "❌ Error fetching response.";
 
         } finally {
 
@@ -1582,9 +1237,6 @@
         }
       }
 
-      // =========================
-      // Send Events
-      // =========================
       sendBtn.addEventListener(
         "click",
         sendMessage
@@ -1606,27 +1258,168 @@
         }
       );
 
-      // =========================
-      // New Chat
-      // =========================
       document
         .getElementById("newChatBtn")
         .addEventListener(
           "click",
-          newChat
+          () => {
+
+            const chat =
+              createChat();
+
+            chats.unshift(chat);
+
+            currentChatId =
+              chat.id;
+
+            persistChats();
+
+            renderChats();
+
+            renderMessages();
+          }
         );
 
-      // =========================
-      // Logout
-      // =========================
-      const logoutBtn =
+      const settingsModal =
+        document.getElementById("settingsModal");
+
+      function openSettings() {
+
+        settingsModal.classList.remove("hidden");
+
         document.getElementById(
-          "logoutBtn"
+          "apiKeyInput"
+        ).value =
+          load("openrouter_api_key", "");
+
+        document.getElementById(
+          "modelInput"
+        ).value =
+          load(
+            "openrouter_model",
+            "deepseek/deepseek-r1:free"
+          );
+      }
+
+      function closeSettings() {
+        settingsModal.classList.add("hidden");
+      }
+
+      document
+        .getElementById("settingsBtn")
+        .addEventListener(
+          "click",
+          openSettings
         );
 
-      if (logoutBtn) {
+      document
+        .querySelectorAll(".closeModal")
+        .forEach(btn => {
+          btn.addEventListener(
+            "click",
+            closeSettings
+          );
+        });
 
-        logoutBtn.addEventListener(
+      document
+        .getElementById("saveSettingsBtn")
+        .addEventListener(
+          "click",
+          () => {
+
+            save(
+              "openrouter_api_key",
+              document
+                .getElementById("apiKeyInput")
+                .value.trim()
+            );
+
+            save(
+              "openrouter_model",
+              document
+                .getElementById("modelInput")
+                .value.trim()
+            );
+
+            closeSettings();
+          }
+        );
+
+      const systemPromptModal =
+        document.getElementById(
+          "systemPromptModal"
+        );
+
+      function openSystemPrompt() {
+
+        systemPromptModal.classList.remove(
+          "hidden"
+        );
+
+        const chat =
+          getCurrentChat();
+
+        document.getElementById(
+          "systemPromptInput"
+        ).value =
+          chat?.systemPrompt || "";
+      }
+
+      function closeSystemPrompt() {
+
+        systemPromptModal.classList.add(
+          "hidden"
+        );
+      }
+
+      document
+        .getElementById("systemPromptBtn")
+        .addEventListener(
+          "click",
+          openSystemPrompt
+        );
+
+      document
+        .querySelectorAll(
+          ".closeSystemModal"
+        )
+        .forEach(btn => {
+
+          btn.addEventListener(
+            "click",
+            closeSystemPrompt
+          );
+        });
+
+      document
+        .getElementById(
+          "saveSystemPromptBtn"
+        )
+        .addEventListener(
+          "click",
+          () => {
+
+            const chat =
+              getCurrentChat();
+
+            if (!chat) return;
+
+            chat.systemPrompt =
+              document
+                .getElementById(
+                  "systemPromptInput"
+                )
+                .value;
+
+            persistChats();
+
+            closeSystemPrompt();
+          }
+        );
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener(
           "click",
           () => {
 
@@ -1647,19 +1440,10 @@
               "hidden"
             );
 
-            app.classList.add(
-              "hidden"
-            );
-
-            loginNameInput.value = "";
-            loginPinInput.value = "";
+            app.classList.add("hidden");
           }
         );
-      }
 
-      // =========================
-      // Init
-      // =========================
       function init() {
 
         try {
@@ -1668,9 +1452,9 @@
 
           renderChats();
 
-          renderMessages();
-
           initializeAuthentication();
+
+          renderMessages();
 
           loading.style.display = "none";
 
@@ -1678,12 +1462,8 @@
 
           console.error(err);
 
-          loading.innerHTML = `
-            <div style="text-align:center;padding:20px;">
-              Failed to initialize app.<br><br>
-              Please refresh the page.
-            </div>
-          `;
+          loading.innerHTML =
+            "Failed to load app.";
         }
       }
 
@@ -1695,3 +1475,4 @@
 </body>
 </html>
 ```
+
